@@ -1,0 +1,237 @@
+<Window x:Class="SteelplayBridge.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nito Controller Studio" Width="1320" Height="920" MinWidth="640" MinHeight="480" Background="#F7FBFF" FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen" Icon="app.ico">
+  <Window.InputBindings>
+    <KeyBinding Key="F9" Command="{Binding Record}"/><KeyBinding Key="F10" Command="{Binding Stop}"/>
+  </Window.InputBindings>
+  <Grid Margin="24">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,20">
+      <StackPanel Margin="0,0,150,0">
+        <TextBlock Text="NITO / DEVICE LAB" FontSize="11" FontWeight="Bold" Foreground="#6D28D9"/>
+        <TextBlock Text="Nito Controller Studio" FontSize="30" FontWeight="SemiBold" Margin="0,4,0,4" TextWrapping="Wrap"/>
+        <TextBlock Text="Create profiles, record macros and test controller input." Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+      </StackPanel>
+      <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{Binding ModeColor}" CornerRadius="10" Padding="18,12">
+        <TextBlock Text="{Binding Mode}" Foreground="White" FontWeight="Bold" AutomationProperties.AutomationId="ModeLabel"/>
+      </Border>
+    </Grid>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="285"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Text="Capture workspace" Style="{StaticResource Title}"/>
+              <TextBlock Text="Controller slot" FontWeight="SemiBold"/>
+              <ComboBox ItemsSource="{Binding Slots}" SelectedIndex="{Binding SelectedSlot}" IsEnabled="{Binding CanSelectSlot}" AutomationProperties.Name="Controller slot" AutomationProperties.AutomationId="SlotSelector"/>
+              <TextBlock Text="{Binding Connection}" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding InputStatus}" Foreground="{StaticResource Muted}" Margin="0,4,0,16"/>
+              <TextBlock Text="Capture name" FontWeight="SemiBold"/>
+              <TextBox Text="{Binding CaptureName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" AutomationProperties.Name="Capture name"/>
+              <Button Content="●  Record readings   F9" Command="{Binding Record}" Background="#6D28D9" Foreground="White" Margin="0,0,0,8" AutomationProperties.AutomationId="RecordButton"/>
+              <Button Content="■  Stop &amp; save   F10" Command="{Binding Stop}" Background="#E83F5B" Foreground="White" Margin="0,0,0,12" AutomationProperties.AutomationId="StopButton"/>
+              <TextBlock Text="Recordings save locally. Disconnect ends and saves the current test." Foreground="{StaticResource Muted}" FontSize="12"/>
+              <Separator Margin="0,16"/>
+              <TextBlock Text="{Binding Duration}" FontFamily="Consolas" FontSize="28" FontWeight="Bold"/>
+              <StackPanel Orientation="Horizontal" Margin="0,6,0,0"><TextBlock Text="{Binding SampleCount}" FontWeight="Bold"/><TextBlock Text=" samples captured" Foreground="{StaticResource Muted}"/></StackPanel>
+              <TextBlock Text="Limit: 100,000 samples / 30 minutes" FontSize="11" Foreground="{StaticResource Muted}" Margin="0,8,0,0"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Text="Profile" Style="{StaticResource Title}"/>
+              <TextBlock Text="{Binding ActiveProfileLabel}" FontSize="16" FontWeight="Bold" Foreground="#6D28D9" TextWrapping="Wrap" Margin="0,0,0,6" AutomationProperties.AutomationId="ActiveProfileLabel"/>
+              <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" IsEnabled="{Binding CanChangeProfile}" AutomationProperties.Name="Active profile" AutomationProperties.AutomationId="ProfileSelector" Margin="0,0,0,8"/>
+              <TextBlock Text="New profile name" FontWeight="SemiBold" Margin="0,0,0,4"/>
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox Text="{Binding NewProfileName, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" VerticalContentAlignment="Center" Margin="0,0,6,0" AutomationProperties.Name="New profile name" ToolTip="Enter a name for a new blank profile"/>
+                <Button Grid.Column="1" Content="Create" Command="{Binding CreateProfile}"/>
+              </Grid>
+              <Button Content="Import DS4Windows profiles…" IsEnabled="{Binding CanImport}" Click="ImportDs4_Click" Margin="0,0,0,8"/>
+              <Button Content="Open profile folder" Command="{Binding OpenProfileFolder}" Margin="0,0,0,8"/>
+              <TextBlock Text="{Binding ProfileFolder, StringFormat=Saved in {0}}" FontSize="10" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Text="Remapper" Style="{StaticResource Title}"/>
+              <TextBlock Text="{Binding RemapperStatus}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+              <TextBlock Text="Controller" FontWeight="SemiBold"/>
+              <ComboBox ItemsSource="{Binding InputChoices}" SelectedIndex="{Binding SelectedInputChoice}" AutomationProperties.Name="Input controller" Margin="0,0,0,8"/>
+              <CheckBox IsChecked="{Binding DuplicateInputAcknowledged}" Margin="0,0,0,6">
+                <TextBlock Text="{Binding DuplicateInputStatus}" TextWrapping="Wrap" MaxWidth="190"/>
+              </CheckBox>
+              <CheckBox IsChecked="{Binding AutoStartRemapper}" IsEnabled="{Binding DuplicateInputAcknowledged}" Margin="0,0,0,8">
+                <TextBlock Text="Start automatically when a controller connects" TextWrapping="Wrap" MaxWidth="190"/>
+              </CheckBox>
+              <TextBlock Text="{Binding InputDevice, StringFormat=Input: {0}}" FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+              <TextBlock Text="Virtual controller" FontWeight="SemiBold"/>
+              <ComboBox ItemsSource="{Binding PadTypes}" SelectedIndex="{Binding SelectedPadType}" IsEnabled="{Binding CanChangePadType}" AutomationProperties.Name="Virtual controller type" Margin="0,0,0,8"/>
+              <Button Content="Start virtual controller" Command="{Binding StartBridge}" Background="#0E7490" Foreground="White" Margin="0,0,0,8"/>
+              <Button Content="Stop remapper" Command="{Binding StopBridge}" Background="#E83F5B" Foreground="White" Margin="0,0,0,12"/>
+              <TextBlock Text="{Binding MacroSpeedLabel}" FontWeight="SemiBold"/>
+              <Slider Minimum="25" Maximum="400" TickFrequency="25" IsSnapToTickEnabled="True" Value="{Binding MacroSpeedPercent, Delay=250}" AutomationProperties.Name="Macro speed percent" Margin="0,4,0,4"/>
+              <TextBlock Text="Scales every macro wait. 100% uses the recorded wait durations." FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding LastMacroFired}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,4"/>
+              <TextBlock Text="{Binding LoopStats}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+              <TextBlock Text="Close DS4Windows (or stop its controller) while remapping here, or games will see two pads." FontSize="11" Foreground="#C52C48" Margin="0,6,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Text="Label your test" Style="{StaticResource Title}"/>
+              <TextBlock Text="Press a paddle, then add its marker." Foreground="{StaticResource Muted}" Margin="0,0,0,12"/>
+              <UniformGrid Columns="2"><Button Content="M1" Command="{Binding MarkM1}"/><Button Content="M2" Command="{Binding MarkM2}"/><Button Content="M3" Command="{Binding MarkM3}"/><Button Content="M4" Command="{Binding MarkM4}"/></UniformGrid>
+              <TextBox Text="{Binding MarkerNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" AutomationProperties.Name="Marker note"/>
+              <Button Content="Add note marker" Command="{Binding MarkNote}" Margin="0,0,0,8"/>
+              <TextBlock Text="Markers are your annotations. Independent M1–M4 signals are not yet verified." FontSize="11" Foreground="{StaticResource Muted}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" CanContentScroll="False" AutomationProperties.Name="Main workspace">
+      <!-- Width follows the visible area so star-sized content (the steps table) gets a real width;
+           below 760 the MinWidth wins and the horizontal scrollbar appears. -->
+      <Grid MinWidth="760" Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="16"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Style="{StaticResource Card}">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <TextBlock Text="Input instrument panel" Style="{StaticResource Title}"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><TextBlock Text="Packet  " Foreground="{StaticResource Muted}"/><TextBlock Text="{Binding Packet}" FontFamily="Consolas"/><TextBlock Text="     Mask  " Foreground="{StaticResource Muted}"/><TextBlock Text="{Binding Mask}" FontFamily="Consolas"/></StackPanel>
+            </DockPanel>
+            <Grid Margin="0,0,0,14">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <StackPanel HorizontalAlignment="Center">
+                <TextBlock Text="LEFT STICK" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Margin="0,0,0,8"/>
+                <Canvas Width="120" Height="120" Background="Transparent">
+                  <Ellipse Width="120" Height="120" Fill="#F7F3FF" Stroke="#DED4EF"/>
+                  <Line X1="60" X2="60" Y1="0" Y2="120" Stroke="#DDD4E9"/><Line X1="0" X2="120" Y1="60" Y2="60" Stroke="#DDD4E9"/>
+                  <Ellipse Width="12" Height="12" Fill="#6D28D9" Canvas.Left="{Binding LeftX}" Canvas.Top="{Binding LeftY}"/>
+                </Canvas>
+                <TextBlock Text="{Binding LeftCoordinates}" FontSize="11" FontFamily="Consolas" Margin="0,8,0,0"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                <TextBlock Text="RIGHT STICK" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Margin="0,0,0,8"/>
+                <Canvas Width="120" Height="120" Background="Transparent">
+                  <Ellipse Width="120" Height="120" Fill="#EEF9FF" Stroke="#D3E9F5"/>
+                  <Line X1="60" X2="60" Y1="0" Y2="120" Stroke="#D3E9F5"/><Line X1="0" X2="120" Y1="60" Y2="60" Stroke="#D3E9F5"/>
+                  <Ellipse Width="12" Height="12" Fill="#0E7490" Canvas.Left="{Binding RightX}" Canvas.Top="{Binding RightY}"/>
+                </Canvas>
+                <TextBlock Text="{Binding RightCoordinates}" FontSize="11" FontFamily="Consolas" Margin="0,8,0,0"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Margin="20,8,0,0">
+                <TextBlock Text="{Binding LeftTriggerText}" FontWeight="Bold"/><ProgressBar Value="{Binding LeftTrigger, Mode=OneWay}" Maximum="100" Height="14" Foreground="#6D28D9" Background="#EEE8FA" Margin="0,8,0,22" AutomationProperties.Name="Left trigger"/>
+                <TextBlock Text="{Binding RightTriggerText}" FontWeight="Bold"/><ProgressBar Value="{Binding RightTrigger, Mode=OneWay}" Maximum="100" Height="14" Foreground="#0E7490" Background="#E5F5FD" Margin="0,8,0,0" AutomationProperties.Name="Right trigger"/>
+              </StackPanel>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Buttons}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{Binding Fill}" CornerRadius="6" Padding="6,10" Margin="0,0,6,6" Cursor="Hand" ToolTip="{Binding ToolTip}" MouseLeftButtonDown="MacroButton_MouseLeftButtonDown">
+                    <TextBlock Text="{Binding Label}" Foreground="{Binding TextColor}" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold"/>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Separator Margin="0,12"/>
+            <TextBlock Text="Profile mappings" Style="{StaticResource Title}"/>
+            <ItemsControl ItemsSource="{Binding Mappings}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate><Border Background="#F4F8FB" CornerRadius="6" Padding="8" Margin="0,0,6,6"><StackPanel><TextBlock Text="{Binding Source}" FontWeight="SemiBold" FontSize="11"/><TextBlock Text="{Binding Output}" Foreground="{StaticResource Muted}" FontSize="11"/></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="Button macro editor" Style="{StaticResource Title}"/>
+            <TextBlock Text="{Binding SelectedMacroButtonName}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <TextBlock Text="{Binding MacroEditorStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <WrapPanel Margin="0,0,0,8">
+              <Button Content="{Binding MacroRecordLabel}" Command="{Binding ToggleMacroRecording}" Background="#6D28D9" Foreground="White"/>
+              <Button Content="Clear" Command="{Binding ClearMacro}" Background="#E83F5B" Foreground="White"/>
+              <Button Content="Save" Command="{Binding SaveMacro}"/>
+            </WrapPanel>
+            <CheckBox Content="Unbound source while macro plays" IsChecked="{Binding SelectedMacroUnbindSource}" Margin="0,0,0,4"/>
+            <CheckBox Content="Repeat while held (DS4 Hold Macro)" IsChecked="{Binding SelectedMacroRepeatWhileHeld}" Margin="0,0,0,8"/>
+            <TextBlock Text="Button macro sources" FontWeight="SemiBold" Margin="0,4,0,6"/>
+            <ItemsControl ItemsSource="{Binding ButtonMacroSources}" Margin="0,0,0,10">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{Binding Fill}" CornerRadius="6" Padding="6,8" Margin="0,0,6,6" Cursor="Hand" MouseLeftButtonDown="MacroButton_MouseLeftButtonDown">
+                    <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Stick macro sources" FontWeight="SemiBold" Margin="0,4,0,6"/>
+            <ItemsControl ItemsSource="{Binding StickMacroSources}" Margin="0,0,0,10">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{Binding Fill}" CornerRadius="6" Padding="8" Margin="0,0,6,6" Cursor="Hand" MouseLeftButtonDown="MacroButton_MouseLeftButtonDown">
+                    <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Touchpad macro sources (wired DS4)" FontWeight="SemiBold" Margin="0,4,0,2"/>
+            <TextBlock Text="{Binding TouchpadModeLabel}" FontSize="11" Foreground="{StaticResource Muted}" Margin="0,0,0,6"/>
+            <ItemsControl ItemsSource="{Binding TouchMacroSources}" Margin="0,0,0,10">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{Binding Fill}" CornerRadius="6" Padding="8" Margin="0,0,6,6" Cursor="Hand" MouseLeftButtonDown="MacroButton_MouseLeftButtonDown">
+                    <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <DataGrid ItemsSource="{Binding MacroSteps}" AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False" HeadersVisibility="Column" MinHeight="190" MaxHeight="280">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="42" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Step" Binding="{Binding Kind}" Width="95" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="*" MinWidth="110" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Wait ms" Binding="{Binding DurationMs, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Limits: 256 steps, 60 seconds expanded duration, no macro nesting." FontSize="11" Foreground="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            <TextBlock Text="Imported macros waiting for a button" FontWeight="SemiBold" Margin="0,12,0,4"/>
+            <TextBlock Text="DS4 touchpad, swipe and PS macros. Pick a button above, select a macro, then assign." FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <ListBox ItemsSource="{Binding UnassignedMacros}" SelectedItem="{Binding SelectedUnassignedMacro}" MaxHeight="130" AutomationProperties.Name="Unassigned imported macros">
+              <ListBox.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Label}" FontWeight="SemiBold" Width="110"/><TextBlock Text="{Binding Details}" Foreground="{StaticResource Muted}" FontSize="11"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <WrapPanel Margin="0,6,0,0">
+              <Button Content="Assign to selected button" Command="{Binding AssignUnassignedMacro}" Background="#0E7490" Foreground="White"/>
+              <Button Content="Remove" Command="{Binding DeleteUnassignedMacro}"/>
+            </WrapPanel>
+          </StackPanel>
+          </Grid>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <DockPanel><TextBlock Text="Capture library" Style="{StaticResource Title}"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Refresh" Command="{Binding Refresh}"/><Button Content="Open folder" Command="{Binding OpenFolder}"/></StackPanel></DockPanel>
+            <WrapPanel Grid.Row="1"><Button Content="Inspect selected" Command="{Binding Replay}" Background="#6D28D9" Foreground="White"/><Button Content="{Binding PlayLabel}" Command="{Binding Play}"/><Button Content="Return to live" Command="{Binding ReturnLive}"/><Button Content="Export CSV" Command="{Binding Export}"/></WrapPanel>
+            <TabControl Grid.Row="2" BorderThickness="0" Margin="0,4,0,8" Height="220">
+              <TabItem Header="Saved sessions">
+                <ListBox ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Saved sessions">
+                  <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="8"><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Details}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+              </TabItem>
+              <TabItem Header="Markers"><DataGrid ItemsSource="{Binding Markers}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" BorderThickness="0" HeadersVisibility="Column"><DataGrid.Columns><DataGridTextColumn Header="Time" Binding="{Binding Time}" Width="110"/><DataGridTextColumn Header="Observation" Binding="{Binding Label}" Width="*"/></DataGrid.Columns></DataGrid></TabItem>
+            </TabControl>
+            <StackPanel Grid.Row="3"><Slider Value="{Binding Position}" Maximum="{Binding MaximumPosition}" Minimum="0" IsEnabled="{Binding IsReplay}" IsSnapToTickEnabled="True" TickFrequency="1" AutomationProperties.Name="Replay frame"/><TextBlock Text="Drag to inspect saved frames. Replay never sends input to a game." FontSize="11" Foreground="{StaticResource Muted}"/></StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+      </ScrollViewer>
+    </Grid>
+    <Border Grid.Row="2" Background="#EEE8FA" CornerRadius="10" Padding="14,10" Margin="0,16,0,0">
+      <StackPanel><TextBlock Text="{Binding Notice}" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="NoticeLabel"/><TextBlock Text="{Binding Diagnostics}" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/></StackPanel>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,46 @@
+# Build artefacts and developer state
+bin/
+obj/
+publish/
+artifacts/
+.vs/
+.idea/
+.vscode/
+TestResults/
+*.user
+*.suo
+*.pdb
+*.exe
+*.dll
+*.zip
+*.7z
+*.dmp
+
+# Credentials and machine-specific settings
+.env*
+*.key
+*.pem
+*.pfx
+*.p12
+*.snk
+*.cer
+*.secrets
+*.local
+*.config
+*.ini
+*.pubxml.user
+
+# Personal profiles, imports, captures and diagnostics
+*.json
+*.xml
+*.jsonl
+*.csv
+*.bak
+*.invalid
+*.partial
+*.tmp
+*.log*
+*.db
+audit*.txt
+[Cc]aptures/
+[Pp]rofiles/local/
